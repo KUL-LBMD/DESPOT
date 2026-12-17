@@ -87,7 +87,7 @@ class KORP_Builder:
         """
 
         cond_prob = rho / np.sum(rho, axis = (2, 3, 4), keepdims = True)
-        return cond_prob
+        return cond_prob + 1e-12
     
     def ref_probs(self, rho):
         """
@@ -96,7 +96,7 @@ class KORP_Builder:
 
         temp_prob = np.sum(rho, axis = (0,1))
         ref_prob = temp_prob / np.sum(temp_prob) # L1-normalization
-        return ref_prob
+        return ref_prob + 1e-12
     
     def inverse_boltzmann(self, cond_prob, ref_prob):
         """
@@ -108,6 +108,7 @@ class KORP_Builder:
 
         scores = (cond_prob + self.eps) / (ref_prob[np.newaxis, np.newaxis, :, :, :] + self.eps)
         scores =  np.clip(-1 * np.log10(scores), a_min = -5, a_max = 5)
+        scores = np.nan_to_num(scores)
 
         # KORP: normalize per (p,l,r) shell?
         normed_scores = scores - np.mean(scores, axis = (3,4), keepdims = True)

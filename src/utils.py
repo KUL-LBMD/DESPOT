@@ -1,6 +1,35 @@
 import re
 import pandas as pd
 
+from biopandas.mol2 import PandasMol2
+import io
+
+def _fix_mol2(path):
+    with open(path) as f:
+        lines = f.readlines()
+
+    in_atom = False
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith('@<TRIPOS>'):
+            in_atom = stripped == '@<TRIPOS>ATOM'
+            continue
+        if in_atom and stripped:
+            parts = line.split()
+            if len(parts) == 8:                       # atom_name missing
+                # parts = [id, x, y, z, type, subst_id, subst_name, charge]
+                parts.insert(1, parts[4])             # use atom_type as a stand-in name
+                lines[i] = '  '.join(parts) + '\n'
+    return io.StringIO(''.join(lines))
+
+def read_mol2_safe(path):
+    pmol = PandasMol2()
+    pmol.read_mol2_from_list(
+        mol2_lines=_fix_mol2(path).readlines(),
+        mol2_code=path,
+    )
+    return pmol
+
 def split_mol2(input_file, tmp_dir):
 	"""Split multi-mol2 file into separate files"""
 
@@ -70,3 +99,4 @@ def write_pdbs(df, name_list, output_dir):
 		with open(f'{output_dir}/{basename}.pdb', 'w') as out:
 			out.write('\n'.join(pdb_lines))
 			out.write('\nEND\n')
+

@@ -194,7 +194,7 @@ class DESPOT_Builder:
         rho = np.concatenate((rho, decoy_vals[:, np.newaxis, :, :, :]), axis = 1) # [p, l+1, r, theta, phi]
 
         cond_prob = rho / np.sum(rho, axis = 1, keepdims = True) # P(l | p,r,theta,phi)
-        return cond_prob
+        return cond_prob + 1e-12
     
     def ref_probs(self, cond_prob):
         """
@@ -207,8 +207,8 @@ class DESPOT_Builder:
         broadcasts against cond_prob in inverse_boltzmann the same way.
         """
 
-        ref_prob = np.sum(cond_prob * self.volume_corrections_3d[np.newaxis, np.newaxis, :, :, :], axis = (2,3,4)) + 1e-12 # [p,l]
-        return ref_prob[:, :, np.newaxis, np.newaxis, np.newaxis]
+        ref_prob = np.sum(cond_prob * self.volume_corrections_3d[np.newaxis, np.newaxis, :, :, :], axis = (2,3,4)) # [p,l]
+        return ref_prob[:, :, np.newaxis, np.newaxis, np.newaxis] + 1e-12
 
     def inverse_boltzmann(self, cond_prob, ref_prob):
         """
@@ -219,6 +219,7 @@ class DESPOT_Builder:
         scores = cond_prob / ref_prob
         scores = np.clip(scores, eps, None)
         scores = np.clip(-1 * np.log10(scores), a_min = -5, a_max = 5)
+        scores = np.nan_to_num(scores)
 
         # Split back by symmetry class
         i1 = len(self.types_list_1d)
@@ -385,6 +386,7 @@ class DESPOT_DS_Builder:
         init_scores = self.clustered_probs / self.ref[np.newaxis, :] # [c, r]
         init_scores = np.clip(init_scores, eps, None)
         temp_scores = np.clip(-1 * np.log10(init_scores), a_min = -5, a_max = 5)
+        temp_scores = np.nan_to_num(temp_scores)
 
         if self.zero_cluster is not None:
             temp_scores[self.zero_cluster] = 0.0

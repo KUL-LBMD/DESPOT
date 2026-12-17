@@ -10,6 +10,7 @@ from src.casf.metrics import (
     get_scoring_values, get_ranking_values, get_docking_values,
     get_screening_values, get_enrichment_factors,
 )
+
 from src.casf.plot import generate_combined_figure
 
 import numpy as np
@@ -22,21 +23,13 @@ import argparse
 # ============================================================================
 
 NAME_LIST = [
-    'despot_crown', 'drugscore_crown', 'korp_crown', 'despot_combo_crown',
-    'dsx', 'asp', 'autodockvina', 'drugscore_csd', 'korp_pl',
-    'drugscore2018', 'glide', 'gold', 'pmf', 'chemscore',
-    'chemplp', 'gbvi_wsa',
-    'deltavina',
-    'gnina_cnnscore', 'gnina_cnnaff', 'gnina_cnnvs'
+    'despot_crown', 'despot_hiqbind', 'despot_pdbbind', 'despot_spindr',
+    'korp_crown', 'korp_hiqbind', 'korp_pdbbind', 'korp_spindr'
 ]
 
 NAME_LIST_CLEAN = [
-    'DESPOT', 'DESPOT-iso', 'DESPOT-screen', 'DESPOT-combo',
-    'DrugScoreX', 'ASP', 'AutoDockVina', 'DrugScoreCSD', 'KORP-PL',
-    'DrugScore2018', 'GlideScore-SP', 'GoldScore', 'PMF04', 'ChemScore', 
-    'ChemPLP', 'GBVI-WSA-dG',
-    'ΔVinaRF20*',
-    'GNINA-score*', 'GNINA-affinity*', 'GNINA-screening*'
+    'DESPOT-CROWN', 'DESPOT-HiQBind', 'DESPOT-PDBbind', 'DESPOT-SPINDR',
+    'KORP-CROWN', 'KORP-HiQBind', 'KORP-PDBbind', 'KORP-SPINDR'
 ]
 
 NAME_MAP = {k: v for k, v in zip(NAME_LIST, NAME_LIST_CLEAN)}
@@ -64,6 +57,7 @@ SCORE_CATEGORY = {
     'GNINA-score': 'empirical',
     'GNINA-affinity': 'empirical',
     'GNINA-screening': 'empirical'
+}
 
 # ============================================================================
 # ERC configuration
@@ -100,7 +94,7 @@ Z_NAMES_CLEAN = [
     for p in Z_PARTNERS
 ]
 
-for database in ['CROWN', 'HiQBind', 'CROWN_xtal', 'HiQBind_xtal']:
+for database in ['CROWN', 'HiQBind', 'PDBBind', 'SPINDR']:
 
     ### Step 1: run DESPOT on all CASF entries and store data ###
     run_scoring_despot(database)

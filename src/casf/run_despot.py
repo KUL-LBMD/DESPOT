@@ -26,8 +26,8 @@ def run_scoring_despot(database):
 		prot_df = converter.convert_mol2(f'{DATA_DIR}/CASF-2016/coreset/{subdir}/{subdir}_protein.mol2')
 		lig_df = converter.convert_mol2(f'{DATA_DIR}/CASF-2016/coreset/{subdir}/{subdir}_ligand.mol2')
 
-		score1 = np.sum(scorer1.score_complex(prot_df, lig_df))
-		score2 = np.sum(scorer2.score_complex(prot_df, lig_df))
+		score1 = np.nansum(scorer1.score_complex(prot_df, lig_df))
+		score2 = np.nansum(scorer2.score_complex(prot_df, lig_df))
 
 		score_dict = {'pdb_id': subdir, 'score1': score1, 'score2': score2}
 		score_list_of_dicts.append(score_dict)
@@ -70,8 +70,8 @@ def run_docking_despot(database):
 
 		# Score all ligands simultaneously
 		lig_df = pd.concat(concat_dfs, axis = 0)
-		scores1_init = scorer1.score_complex(prot_df, lig_df)
-		scores2_init = scorer2.score_complex(prot_df, lig_df)
+		scores1_init = np.nan_to_num(scorer1.score_complex(prot_df, lig_df))
+		scores2_init = np.nan_to_num(scorer2.score_complex(prot_df, lig_df))
 
 		# Now trace back scorer per ligand
 		labels = lig_df['label_num'].values.astype(np.int64)
@@ -126,8 +126,8 @@ def run_screening_despot(n_jobs=-1, database = 'CROWN'):
                 concat_dfs.append(temp_df)
 
             lig_df = pd.concat(concat_dfs, axis=0)
-            scores1_init = scorer1.score_complex(prot_df, lig_df)
-            scores2_init = scorer2.score_complex(prot_df, lig_df)
+            scores1_init = np.nan_to_num(scorer1.score_complex(prot_df, lig_df))
+            scores2_init = np.nan_to_num(scorer2.score_complex(prot_df, lig_df))
 
             if scores1_init is not None:
                 labels = lig_df['label_num'].values.astype(np.int64)

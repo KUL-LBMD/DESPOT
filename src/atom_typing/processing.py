@@ -48,8 +48,11 @@ class MoleculeProcessor:
         num_heavy_neighbors = adj_binary @ (1 - h_mask)
         num_hydrogens = adj_binary @ h_mask
         
-        # Build element mapping array (vectorized lookup)
-        elements = np.array([self.element_dict.get(s, s) for s in sybyl_types])
+        # Build element mapping array
+        elements = np.array([
+            self.element_dict.get(s, s.split('.')[0])
+            for s in sybyl_types
+        ])
         
         # Create processed DataFrame (single copy)
         df = df.copy()

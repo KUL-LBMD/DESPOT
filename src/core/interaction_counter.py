@@ -198,7 +198,7 @@ class DESPOT_Counter:
 
                         self.bin_arr_3d[p_idx, l_idx, r_idx, theta_idx, phi_idx] += 1
 
-    def find_interactions_parallel(self, n_workers=32, max_queued=64):
+    def find_interactions_parallel(self, n_workers=8, max_queued=64):
         """
         Loop over all files with parallel MOL2 conversion feeding a processing queue.
         """

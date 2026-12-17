@@ -7,14 +7,14 @@ from src.core_korp.score_builder import KORP_Builder
 import os
 os.makedirs(f'{DATA_DIR}/potentials', exist_ok = True)
 
-if __name__ == '__main__':
+def main():
 	# Train models on both datasets
-	for database in ['CROWN', 'CROWN_xtal', 'HiQBind', 'HiQBind_xtal']:
+	for database in ['CROWN', 'HiQBind', 'PDBBind', 'SPINDR']:
 
 		### Step 1: bin interactions ###
 		# DESPOT
 		counter = DESPOT_Counter(database)
-		counter.find_interactions_parallel()
+		counter.find_interactions_parallel(n_workers = 8)
 
 		# KORP
 		counter = KORP_Counter(database)
@@ -42,3 +42,6 @@ if __name__ == '__main__':
 		cond_prob = builder.counts_to_prob(rho)
 		ref_prob = builder.ref_probs(rho)
 		builder.inverse_boltzmann(cond_prob, ref_prob)
+
+if __name__ == '__main__':
+	main()
